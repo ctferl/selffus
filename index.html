@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QUIZ: Teste de Pufflesonalidade</title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: "Arial", sans-serif;
+        background: url('https://cdn.prod.website-files.com/6329826d12e3aa3a6966eb1d/6695f51fdbba41ed70974ab8_Puffles.webp') no-repeat center center/cover;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        backdrop-filter: blur(3px);
+    }
+
+    #app {
+        background: rgba(255, 255, 255, 0.92);
+        padding: 40px;
+        width: 90%;
+        max-width: 600px;
+        border-radius: 18px;
+        box-shadow: 0 0 30px rgba(0,0,0,0.25);
+        text-align: center;
+        animation: fadeIn 0.6s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1, h2 {
+        margin-bottom: 20px;
+        color: #222;
+    }
+
+    button {
+        width: 100%;
+        padding: 16px;
+        margin: 10px 0;
+        font-size: 18px;
+        border: none;
+        border-radius: 10px;
+        background: #007bff;
+        color: white;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        transform: scale(1.05);
+        background: #005ec1;
+    }
+
+    #final {
+        display: none;
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+    #inicio {
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+    #question-area {
+        display: none;
+    }
+
+    #whatsapp-btn {
+        background: #25D366;
+    }
+
+    #whatsapp-btn:hover {
+        background: #1aa851;
+    }
+
+    #music-toggle {
+        margin-top: 20px;
+        background: #ff9800;
+    }
+
+</style>
+</head>
+<body>
+
+</style>
+</head>
+<body>
+
+<div id="app">
+
+    <!-- TELA INICIAL -->
+    <div id="inicio">
+        <h1>Teste de Pufflesonalidade</h1>
+        <button onclick="startQuiz()">COMEÇAR</button>
+    </div>
+
+    <!-- PERGUNTAS -->
+    <div id="question-area">
+        <h2 id="question"></h2>
+        <div id="options"></div>
+    </div>
+
+    <!-- TELA FINAL -->
+    <div id="final">
+        <h2>Resultado do seu Quiz</h2>
+        <p id="result"></p>
+
+        <button onclick="refazer()">🔄 Refazer Quiz</button>
+
+        <button id="whatsapp-btn" onclick="shareWhatsApp()">📲 Compartilhar no WhatsApp</button>
+    </div>
+</div>
+
+<!-- Sons -->
+<audio id="clickSound">
+    <source src="" type="audio/mpeg">
+</audio>
+
+
+<script>
+    const perguntas = [
+        {
+            texto: "Qual é o seu lugar favorito da ilha?",
+            opcoes: ["A) O Dance Club", "B) O Rinque", "C) O palco", "D) O Café", "E) O Dojo", "F) A Praia ou a Prainha", "G) Seu iglu"]
+        },
+        {
+            texto: "O que você mais gosta de fazer depois de chegar da escola?",
+            opcoes: ["A) Ouvir música", "B) Praticar qualquer tipo de esporte", "C) Fazer palhaçada com os amigos", "D) Desenhar ou pintar", "E) Andar de skate", "F) Surfar, andar de barco ou nadar", "G) Assistir à TV"]
+        },
+        {
+            texto: "Qual desses empregos seria perfeito para você?",
+            opcoes: ["A) Dançarino", "B) Atleta", "C) Comediante", "D) Artista", "E) Skatista profissional", "F) Pirata", "G) Todas as alternativas parecem muito legais!"]
+        },
+        {
+            texto: "O que seus amigos mais gostam em você?",
+            opcoes: ["A) Você dança superbem e está sempre ensinando os passos de dança mais legais para todo mundo", "B) Nada é sem graça quando você está por perto — você tem muita energia!", "C) Você sempre faz todo mundo rir", "D) Você é criativo e está sempre pensando em coisas bem legais para fazer", "E) Você não fala muito, mas com certeza sabe ouvir", "F) Você está sempre levando todos em suas aventuras", "G) Leal e sincero, você é o melhor amigo da galera"]
+        },
+        {
+            texto: "Qual é sua cor favorita?",
+            opcoes: ["A) Roxo", "B) Rosa", "C) Verde", "D) Amarelo", "E) Preto", "F) Vermelho", "G) Azul"]
+        }
+        
+    ];
+
+    const puffles = {
+        A: "O puffle roxo é perfeito para você! Para esses puffles, o melhor da vida é dançar, então não se esqueça de levar seu amigo para o Dance Club.",
+        B: "O puffle rosa é perfeito para você! Sempre ativo e feliz, esse puffle é um grande atleta. Leve seu amigo para lugares na ilha onde tem bastante lugar para correr — quer dizer, pular.",
+        C: "O puffle verde é perfeito para você! Esse puffle brincalhão adora fazer palhaçada — você não vai parar de rir.",
+        D: "O puffle amarelo é perfeito para você! Esse puffle criativo adora pintar. Você vai adorar as obras de arte que seu puffle amarelho vai criar!",
+        E: "O puffle preto é perfeito para você! Meio quietões e independentes, os puffles pretos gostam de ficar na deles. Mas, se você gosta de andar de skate tanto quanto eles, encontrou um amigo para a vida inteira.",
+        F: "O puffle vermelho é perfeito para você! Um pinguim aventureiro como você precisa de um puffle que está pronto para tudo! O puffle vermelho adora explorar a ilha e pode até ir surfar com você.",
+        G: "O puffle azul é perfeito para você! Relaxado e na boa, esse puffle é fácil de cuidar — e é a sua cara. Leve seu amigo para passear pelo Club Penguin ou fique brincando com ele no seu iglu, não importa: ele vai adorar!"
+    };
+
+    let indice = 0;
+    let pontuacao = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, G: 0 };
+
+    function startQuiz() {
+        document.getElementById("inicio").style.display = "none";
+        document.getElementById("question-area").style.display = "block";
+        mostrarPergunta();
+    }
+
+    function tocarSom() {
+        clickSound.currentTime = 0;
+        clickSound.play();
+    }
+
+
+    function mostrarPergunta() {
+        const q = perguntas[indice];
+        document.getElementById("question").textContent = q.texto;
+
+        const optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
+
+        q.opcoes.forEach(op => {
+            const btn = document.createElement("button");
+            btn.textContent = op;
+            btn.onclick = () => {
+                tocarSom();
+                registrarResposta(op[0]); // pega a letra antes do parêntese
+            };
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+      function registrarResposta(letra) {
+        pontuacao[letra]++;
+        indice++;
+
+        setTimeout(() => {
+            if (indice < perguntas.length) {
+                document.getElementById("question-area").style.opacity = 1;
+                mostrarPergunta();
+            } else {
+                mostrarResultado();
+            }
+        }, 300);
+    }
+
+    function mostrarResultado() {
+        document.getElementById("question-area").style.display = "none";
+        document.getElementById("final").style.display = "block";
+
+        const letra = Object.keys(pontuacao)
+            .reduce((a, b) => pontuacao[a] > pontuacao[b] ? a : b);
+
+        document.getElementById("result").innerHTML =
+            `<strong>${puffles[letra]}</strong>`;
+    }
+
+    function refazer() {
+        location.reload();
+    }
+
+    function shareWhatsApp() {
+        const texto = document.getElementById("result").innerText;
+        const url = `https://wa.me/?text=${encodeURIComponent("Meu resultado no quiz foi: " + texto)}`;
+        window.open(url, "_blank");
+    }
+</script>
+
+</body>
+</html>
